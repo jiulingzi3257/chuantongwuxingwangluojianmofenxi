@@ -4,7 +4,7 @@
 只读两个本地 xlsx，不写回仓库、不联网。
 口径：描述性统计；n=5 极小样本，不构成小世界 / 核心-边缘证明。
 """
-import os, sys, re, json
+import os, sys, json
 from collections import defaultdict
 import openpyxl
 import networkx as nx
@@ -12,21 +12,18 @@ import networkx as nx
 sys.stdout.reconfigure(encoding="utf-8")
 
 # 数据路径优先级：① 命令行参数 ② 与脚本同目录的两表（入库后可直接复跑）
-# ③ 本机旧稿绝对路径回退（仅作者本机复跑用，他人环境不存在则报清晰错误）
+# 不再内置本机绝对路径回退；缺表时直接报错并提示传参。
 HERE = os.path.dirname(os.path.abspath(__file__))
-_FB_NODES = r"C:\Users\85848\OneDrive\文档\1628091051\五行基础模型-万物nodes.xlsx"
-_FB_EDGES = r"C:\Users\85848\OneDrive\文档\1628091051\五行基础模型edges类象关系表.xlsx"
 
-def _pick(arg, rel_name, fallback):
+def _pick(arg, rel_name):
     if arg:
         return arg
-    rel = os.path.join(HERE, rel_name)
-    return rel if os.path.exists(rel) else fallback
+    return os.path.join(HERE, rel_name)
 
 NODES = _pick(sys.argv[1] if len(sys.argv) > 1 else None,
-              "五行基础模型-万物nodes.xlsx", _FB_NODES)
+              "五行基础模型-万物nodes.xlsx")
 EDGES = _pick(sys.argv[2] if len(sys.argv) > 2 else None,
-              "五行基础模型edges类象关系表.xlsx", _FB_EDGES)
+              "五行基础模型edges类象关系表.xlsx")
 for p in (NODES, EDGES):
     if not os.path.exists(p):
         sys.exit(f"[缺失] 找不到数据表：{p}\n请用 `python skeleton_metrics.py <nodes.xlsx> <edges.xlsx>` 指定路径。")
